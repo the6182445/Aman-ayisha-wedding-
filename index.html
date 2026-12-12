@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aman &amp; Ayisha - Royal Wedding Invitation</title>
+
+  <!-- WhatsApp / Social Share Preview Tags -->
+  <meta property="og:title" content="Aman & Ayisha - Wedding Invitation" />
+  <meta property="og:description" content="Tap to light the lamp, scratch to reveal the date, and join us in our royal celebration." />
+  <meta property="og:type" content="website" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --royal-bg: #140824;
+      --royal-card: #1f0d38;
+      --gold-primary: #d4af37;
+      --gold-light: #f5e0a3;
+      --gold-dark: #996515;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b0414;
+      color: #fdf8eb;
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .font-cursive {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-royal {
+      font-family: 'Cinzel Decorative', serif;
+    }
+
+    .font-serif-elegant {
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    /* Mobile-first App Shell */
+    .invite-wrapper {
+      max-width: 440px;
+      margin: 0 auto;
+      background: radial-gradient(circle at top, #271046 0%, #140824 55%, #0d0418 100%);
+      min-height: 100vh;
+      position: relative;
+      box-shadow: 0 0 50px rgba(212, 175, 55, 0.15);
+      border-left: 1px solid rgba(212, 175, 55, 0.2);
+      border-right: 1px solid rgba(212, 175, 55, 0.2);
+      overflow: hidden;
+    }
+
+    /* Gold Shimmer Text */
+    .gold-gradient-text {
+      background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Gold Border Card */
+    .royal-border {
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.08), 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Diya Flame Animation */
+    @keyframes flicker {
+      0%, 100% {
+        transform: scale(1) rotate(-1deg);
+        opacity: 0.95;
+      }
+      50% {
+        transform: scale(1.08) rotate(2deg);
+        opacity: 1;
+      }
+    }
+
+    .diya-flame {
+      transform-origin: bottom center;
+      animation: flicker 1.6s infinite ease-in-out;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    /* Ambient palace light overlay */
+    .palace-glow {
+      opacity: 0;
+      transition: opacity 1.5s ease-in-out;
+      pointer-events: none;
+    }
+
+    .lit .palace-glow {
+      opacity: 1;
+    }
+
+    /* Floating sparkles */
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.8);
+        opacity: 0;
+      }
+      30% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(-160px) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: #fce79c;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #ffd700;
+      animation: floatUp 4s infinite ease-in;
+      opacity: 0;
+    }
+
+    /* Reveal Sections */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity 0.9s ease, transform 0.9s ease;
+    }
+
+    .reveal-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Scratch Card Canvas */
+    #scratch-container {
+      position: relative;
+      width: 280px;
+      height: 130px;
+      margin: 0 auto;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #d4af37;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+    }
+
+    #scratch-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+      z-index: 10;
+    }
+
+    /* Horizontal Carousel */
+    .carousel-track {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding: 10px 24px 20px;
+      scrollbar-width: none;
+    }
+
+    .carousel-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .carousel-card {
+      flex: 0 0 78%;
+      scroll-snap-align: center;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      background: #1c0b33;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.3s ease;
+    }
+
+    /* Pulse ring on Diya button */
+    @keyframes pulseRing {
+      0% {
+        transform: scale(0.85);
+        opacity: 0.8;
+      }
+      100% {
+        transform: scale(1.6);
+        opacity: 0;
+      }
+    }
+
+    .pulse-ring {
+      animation: pulseRing 2s infinite ease-out;
+    }
+  </style>
+</head>
+<body>
+  <div class="invite-wrapper" id="app-root">
+    <!-- Floating Music Toggle Button -->
+    <button
+      id="music-toggle"
+      onclick="toggleMusic()"
+      aria-label="Toggle Music"
+      class="fixed top-4 right-4 z-50 w-10 h-10 rounded-full bg-[#1f0d38]/90 border border-[#d4af37]/60 text-[#f5e0a3] flex items-center justify-center shadow-lg backdrop-blur-sm hidden"
+    >
+      <span id="music-icon">🔊</span>
+    </button>
+
+    <!-- SECTION 1: HERO / TAP TO LIGHT THE LAMP -->
+    <section class="relative min-h-screen flex flex-col items-center justify-between px-6 py-10 text-center overflow-hidden">
+      <!-- Warm Golden Ambient Glow (appears when Diya is lit) -->
+      <div
+        class="palace-glow absolute inset-0"
+        style="background: radial-gradient(circle at 50% 42%, rgba(255, 198, 73, 0.32) 0%, rgba(212, 175, 55, 0.12) 40%, transparent 75%);"
+      ></div>
+
+      <!-- Fairy Lights Arch SVG -->
+      <div class="w-full max-w-[340px] relative z-10">
+        <svg viewBox="0 0 360 170" class="w-full h-auto overflow-visible">
+          <defs>
+            <linearGradient id="goldArch" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#996515" />
+              <stop offset="50%" stop-color="#fce79c" />
+              <stop offset="100%" stop-color="#996515" />
+            </linearGradient>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3.5" result="coloredBlur" />
+              <feMerge>
+                <feMergeNode in="coloredBlur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Royal Mughal Arch -->
+          <path
+            d="M 20 165 L 20 95 Q 20 35 180 12 Q 340 35 340 95 L 340 165"
+            fill="none"
+            stroke="url(#goldArch)"
+            stroke-width="2.5"
+            opacity="0.75"
+          />
+          <path
+            d="M 32 165 L 32 100 Q 32 48 180 26 Q 328 48 328 100 L 328 165"
+            fill="none"
+            stroke="url(#goldArch)"
+            stroke-width="1"
+            stroke-dasharray="4 4"
+            opacity="0.6"
+          />
+
+          <!-- Hanging Lanterns (Lit state glows) -->
+          <g id="arch-lights" opacity="0.25" style="transition: opacity 1.4s ease;">
+            <line x1="75" y1="45" x2="75" y2="85" stroke="#d4af37" stroke-width="1" />
+            <circle cx="75" cy="90" r="6" fill="#ffd966" filter="url(#glow)" />
+
+            <line x1="130" y1="28" x2="130" y2="62" stroke="#d4af37" stroke-width="1" />
+            <circle cx="130" cy="67" r="5" fill="#ffd966" filter="url(#glow)" />
+
+            <line x1="230" y1="28" x2="230" y2="62" stroke="#d4af37" stroke-width="1" />
+            <circle cx="230" cy="67" r="5" fill="#ffd966" filter="url(#glow)" />
+
+            <line x1="285" y1="45" x2="285" y2="85" stroke="#d4af37" stroke-width="1" />
+            <circle cx="285" cy="90" r="6" fill="#ffd966" filter="url(#glow)" />
+          </g>
+
+          <!-- Couple Monogram Crest (A&A) -->
+          <circle cx="180" cy="95" r="36" fill="#1a0930" stroke="url(#goldArch)" stroke-width="2" />
+          <circle cx="180" cy="95" r="31" fill="none" stroke="url(#goldArch)" stroke-width="0.8" stroke-dasharray="2 2" />
+          <text
+            x="180"
+            y="102"
+            text-anchor="middle"
+            fill="#f5e0a3"
+            font-family="Cinzel Decorative, serif"
+            font-size="20"
+            font-weight="700"
+          >
+            A&amp;A
+          </text>
+        </svg>
+      </div>
+
+      <!-- Couple Title (Reveals brightly when lit) -->
+      <div class="relative z-10 my-2 transition-all duration-1000" id="hero-names">
+        <p class="uppercase tracking-[0.28em] text-[11px] text-[#d4af37] mb-2">
+          Together With Their Families
+        </p>
+        <h1 class="font-cursive text-6xl gold-gradient-text leading-tight py-1">
+          Aman &amp; Ayisha
+        </h1>
+        <p class="font-serif-elegant italic text-lg text-[#e7d6ad] mt-1">
+          Invite you to celebrate the beginning of their forever
+        </p>
+      </div>
+
+      <!-- Interactive Diya Lamp -->
+      <div class="relative z-10 flex flex-col items-center my-4">
+        <div
+          id="diya-trigger"
+          onclick="lightTheLamp()"
+          class="relative cursor-pointer group flex flex-col items-center justify-center p-4"
+        >
+          <!-- Pulse Ring before lighting -->
+          <div
+            id="diya-pulse"
+            class="pulse-ring absolute w-24 h-24 rounded-full border-2 border-[#d4af37]/70 pointer-events-none"
+          ></div>
+
+          <!-- Diya SVG -->
+          <svg viewBox="0 0 140 130" class="w-32 h-32 overflow-visible">
+            <defs>
+              <radialGradient id="flameGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff7cc" stop-opacity="1" />
+                <stop offset="45%" stop-color="#ffae00" stop-opacity="0.75" />
+                <stop offset="100%" stop-color="#ff6a00" stop-opacity="0" />
+              </radialGradient>
+              <linearGradient id="brassBowl" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#7c4d0b" />
+                <stop offset="50%" stop-color="#f2cb6b" />
+                <stop offset="100%" stop-color="#7c4d0b" />
+              </linearGradient>
+            </defs>
+
+            <!-- Flame Halo (Hidden until tapped) -->
+            <circle
+              id="flame-halo"
+              cx="70"
+              cy="45"
+              r="42"
+              fill="url(#flameGlow)"
+              opacity="0"
+              style="transition: opacity 1s ease;"
+            />
+
+            <!-- Flame (Hidden until tapped) -->
+            <g id="flame-group" opacity="0" style="transition: opacity 0.8s ease;">
+              <path
+                class="diya-flame"
+                d="M70 18 C82 36, 84 52, 70 60 C56 52, 58 36, 70 18 Z"
+                fill="#ff9900"
+              />
+              <path
+                class="diya-flame"
+                d="M70 28 C77 40, 78 50, 70 56 C62 50, 63 40, 70 28 Z"
+                fill="#fff6b3"
+              />
+            </g>
+
+            <!-- Cotton Wick -->
+            <path d="M70 62 Q70 54 70 50" stroke="#e5c687" stroke-width="3" stroke-linecap="round" />
+
+            <!-- Decorative Diya Lamp Base -->
+            <path
+              d="M25 65 Q70 78 115 65 Q105 98 70 100 Q35 98 25 65 Z"
+              fill="url(#brassBowl)"
+              stroke="#fce79c"
+              stroke-width="1.2"
+            />
+            <ellipse cx="70" cy="65" rx="45" ry="7" fill="#3a1c05" stroke="#d4af37" stroke-width="1" />
+            <path d="M50 100 L90 100 L96 108 L44 108 Z" fill="url(#brassBowl)" />
+          </svg>
+
+          <span
+            id="tap-instruction"
+            class="mt-1 px-4 py-1.5 rounded-full bg-[#d4af37]/20 border border-[#d4af37]/60 text-xs uppercase tracking-[0.2em] text-[#fce79c] font-medium shadow-md"
+          >
+            ✨ Tap to Light the Lamp
+          </span>
+        </div>
+      </div>
+
+      <!-- Scroll Down Prompt (Shows after lamp is lit) -->
+      <div id="scroll-cue" class="opacity-0 transition-opacity duration-1000 pb-2">
+        <p class="text-[11px] uppercase tracking-[0.25em] text-[#d4af37]">Scroll Down</p>
+        <div class="w-[1px] h-7 bg-gradient-to-b from-[#d4af37] to-transparent mx-auto mt-1"></div>
+      </div>
+
+      <!-- Sparkles Container -->
+      <div id="sparkles-box" class="pointer-events-none inset-0 absolute overflow-hidden"></div>
+    </section>
+
+    <!-- SECTION 2: SCRATCH TO REVEAL THE DATE -->
+    <section class="reveal-section px-6 py-12 text-center">
+      <div class="royal-border rounded-3xl bg-[#1a0a30]/80 p-7 backdrop-blur-sm">
+        <p class="uppercase tracking-[0.25em] text-[11px] text-[#d4af37] mb-1">Save The Date</p>
+        <h2 class="font-royal text-xl text-[#fce79c] mb-2">Scratch to Reveal</h2>
+        <p class="text-xs text-[#d6c59c] mb-6">
+          Rub the golden card below with your finger to unveil our wedding date
+        </p>
+
+        <div id="scratch-container">
+          <!-- Underlying Revealed Date -->
+          <div class="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#2c124d] to-[#160729] px-4">
+            <span class="text-[11px] uppercase tracking-[0.25em] text-[#d4af37]">Save The Date</span>
+            <p class="font-royal text-2xl gold-gradient-text font-bold mt-1">14 FEB 2027</p>
+            <span class="font-serif-elegant italic text-sm text-[#f3e3bd] mt-0.5">
+              Sunday • Udaipur, Rajasthan
+            </span>
+          </div>
+
+          <!-- Scratchable Foil Canvas -->
+          <canvas id="scratch-canvas" width="280" height="130"></canvas>
+        </div>
+
+        <p id="scratch-status" class="text-[11px] text-[#d4af37]/80 mt-4 tracking-wider">
+          ✨ Swipe across the gold foil
+        </p>
+      </div>
+    </section>
+
+    <!-- SECTION 3: WEDDING EVENTS ITINERARY -->
+    <section class="reveal-section px-6 py-8">
+      <div class="text-center mb-8">
+        <p class="uppercase tracking-[0.25em] text-[11px] text-[#d4af37]">Royal Celebrations</p>
+        <h2 class="font-cursive text-5xl gold-gradient-text mt-1">Wedding Events</h2>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Event 1 -->
+        <div class="royal-border rounded-2xl bg-[#1c0b33]/90 p-5 flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center text-2xl shrink-0">
+            🌼
+          </div>
+          <div class="flex-1">
+            <div class="flex justify-between items-center">
+              <h3 class="font-royal text-base text-[#fce79c]">Haldi &amp; Mehendi</h3>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#d4af37]/20 text-[#f5e0a3]">
+                13 Feb
+              </span>
+            </div>
+            <p class="text-xs text-[#d6c59c] mt-1">11:00 AM Onwards • Courtyard Lawns</p>
+            <p class="text-[11px] text-[#bfa773] mt-1 italic">Dress Code: Shades of Marigold &amp; Pastel</p>
+          </div>
+        </div>
+
+        <!-- Event 2 -->
+        <div class="royal-border rounded-2xl bg-[#1c0b33]/90 p-5 flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center text-2xl shrink-0">
+            🎶
+          </div>
+          <div class="flex-1">
+            <div class="flex justify-between items-center">
+              <h3 class="font-royal text-base text-[#fce79c]">Royal Sangeet</h3>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#d4af37]/20 text-[#f5e0a3]">
+                13 Feb
+              </span>
+            </div>
+            <p class="text-xs text-[#d6c59c] mt-1">7:30 PM Onwards • Durbar Hall</p>
+            <p class="text-[11px] text-[#bfa773] mt-1 italic">Dress Code: Indo-Western Glamour</p>
+          </div>
+        </div>
+
+        <!-- Event 3 -->
+        <div class="royal-border rounded-2xl bg-[#1c0b33]/90 p-5 flex items-start gap-4">
+          <div class="w-12 h-12 rounded-xl bg-[#d4af37]/15 border border-[#d4af37]/40 flex items-center justify-center text-2xl shrink-0">
+            👑
+          </div>
+          <div class="flex-1">
+            <div class="flex justify-between items-center">
+              <h3 class="font-royal text-base text-[#fce79c]">Wedding &amp; Reception</h3>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#d4af37]/20 text-[#f5e0a3]">
+                14 Feb
+              </span>
+            </div>
+            <p class="text-xs text-[#d6c59c] mt-1">6:00 PM Onwards • The Royal Palace Grounds</p>
+            <p class="text-[11px] text-[#bfa773] mt-1 italic">Dress Code: Traditional Royal Attire</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: US, SO FAR (PHOTO / MEMORY CAROUSEL) -->
+    <section class="reveal-section py-10">
+      <div class="text-center px-6 mb-5">
+        <p class="uppercase tracking-[0.25em] text-[11px] text-[#d4af37]">Our Journey</p>
+        <h2 class="font-cursive text-5xl gold-gradient-text mt-1">Us, So Far</h2>
+        <p class="text-xs text-[#d6c59c]">Swipe through our favorite chapters</p>
+      </div>
+
+      <div class="carousel-track" id="story-carousel">
+        <!-- Slide 1 -->
+        <div class="carousel-card">
+          <div class="h-56 bg-gradient-to-br from-[#35175c] to-[#1a0930] flex flex-col items-center justify-center p-6 text-center relative">
+            <span class="text-5xl mb-3">☕</span>
+            <p class="font-serif-elegant italic text-lg text-[#fce79c]">"First Coffee, Endless Talks"</p>
+            <span class="text-[11px] text-[#d4af37] mt-1 uppercase tracking-widest">Winter 2022</span>
+          </div>
+          <div class="p-4 text-center">
+            <p class="text-xs text-[#e6d7b5]">Where a 20-minute hello turned into four hours of laughter.</p>
+          </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="carousel-card">
+          <div class="h-56 bg-gradient-to-br from-[#471c6b] to-[#1e0a36] flex flex-col items-center justify-center p-6 text-center relative">
+            <span class="text-5xl mb-3">🌅</span>
+            <p class="font-serif-elegant italic text-lg text-[#fce79c]">"Sunset by the Lake"</p>
+            <span class="text-[11px] text-[#d4af37] mt-1 uppercase tracking-widest">Monsoon 2024</span>
+          </div>
+          <div class="p-4 text-center">
+            <p class="text-xs text-[#e6d7b5]">Our favorite getaway that sealed our bond forever.</p>
+          </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="carousel-card">
+          <div class="h-56 bg-gradient-to-br from-[#522175] to-[#210b3b] flex flex-col items-center justify-center p-6 text-center relative">
+            <span class="text-5xl mb-3">💍</span>
+            <p class="font-serif-elegant italic text-lg text-[#fce79c]">"She Said Yes!"</p>
+            <span class="text-[11px] text-[#d4af37] mt-1 uppercase tracking-widest">Autumn 2025</span>
+          </div>
+          <div class="p-4 text-center">
+            <p class="text-xs text-[#e6d7b5]">Under a canopy of stars, we promised each other a lifetime.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: LIVE COUNTDOWN TIMER -->
+    <section class="reveal-section px-6 py-8 text-center">
+      <div class="royal-border rounded-3xl bg-[#1a0a30]/85 p-6">
+        <p class="uppercase tracking-[0.25em] text-[11px] text-[#d4af37] mb-2">Counting Every Second</p>
+        <h2 class="font-royal text-xl text-[#fce79c] mb-5">Until We Say I Do</h2>
+
+        <div class="grid grid-cols-4 gap-2.5">
+          <div class="rounded-2xl bg-[#120622] border border-[#d4af37]/30 py-3">
+            <span id="cd-days" class="font-royal text-2xl font-bold text-[#fce79c] block">00</span>
+            <span class="text-[10px] uppercase tracking-widest text-[#d4af37]">Days</span>
+          </div>
+          <div class="rounded-2xl bg-[#120622] border border-[#d4af37]/30 py-3">
+            <span id="cd-hours" class="font-royal text-2xl font-bold text-[#fce79c] block">00</span>
+            <span class="text-[10px] uppercase tracking-widest text-[#d4af37]">Hours</span>
+          </div>
+          <div class="rounded-2xl bg-[#120622] border border-[#d4af37]/30 py-3">
+            <span id="cd-mins" class="font-royal text-2xl font-bold text-[#fce79c] block">00</span>
+            <span class="text-[10px] uppercase tracking-widest text-[#d4af37]">Mins</span>
+          </div>
+          <div class="rounded-2xl bg-[#120622] border border-[#d4af37]/30 py-3">
+            <span id="cd-secs" class="font-royal text-2xl font-bold text-[#fce79c] block">00</span>
+            <span class="text-[10px] uppercase tracking-widest text-[#d4af37]">Secs</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: VENUE & MAP -->
+    <section class="reveal-section px-6 py-6 text-center">
+      <div class="royal-border rounded-3xl bg-[#1a0a30]/85 p-6">
+        <span class="text-3xl">🏰</span>
+        <h2 class="font-royal text-xl text-[#fce79c] mt-2">The Royal Venue</h2>
+        <p class="font-serif-elegant text-lg text-[#f3e3bd] mt-1">
+          The Oberoi Udaivilas Lawns
+        </p>
+        <p class="text-xs text-[#cbb88e] mt-1">
+          Haridasji Ki Magri, Udaipur, Rajasthan
+        </p>
+        <a
+          href="https://maps.google.com/?q=Udaipur+Rajasthan"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-2 mt-4 px-5 py-2.5 rounded-full border border-[#d4af37] text-xs uppercase tracking-widest text-[#fce79c] hover:bg-[#d4af37]/20 transition"
+        >
+          <span>📍 Open in Google Maps</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- SECTION 7: WHATSAPP RSVP -->
+    <section class="reveal-section px-6 pt-8 pb-16">
+      <div class="royal-border rounded-3xl bg-gradient-to-b from-[#230e40] to-[#150726] p-7">
+        <div class="text-center mb-6">
+          <p class="uppercase tracking-[0.25em] text-[11px] text-[#d4af37]">Kindly Respond</p>
+          <h2 class="font-cursive text-5xl gold-gradient-text mt-1">R.S.V.P</h2>
+          <p class="text-xs text-[#d6c59c] mt-1">
+            Confirm your presence directly via WhatsApp
+          </p>
+        </div>
+
+        <form onsubmit="sendWhatsAppRSVP(event)" class="space-y-4">
+          <!-- Guest Name -->
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-[#d4af37] mb-1.5">
+              Your Full Name *
+            </label>
+            <input
+              type="text"
+              id="guest-name"
+              required
+              placeholder="e.g., Rahul Sharma & Family"
+              class="w-full px-4 py-3 rounded-xl bg-[#110520] border border-[#d4af37]/40 text-sm text-[#fdf8eb] placeholder-[#7d6b91] focus:outline-none focus:border-[#fce79c]"
+            />
+          </div>
+
+          <!-- Attendance Choice -->
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-[#d4af37] mb-1.5">
+              Will You Join Us?
+            </label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                id="btn-attend-yes"
+                onclick="setAttendance('Joyfully Accepting')"
+                class="py-2.5 px-3 rounded-xl border border-[#d4af37] bg-[#d4af37]/25 text-xs font-medium text-[#fce79c] transition"
+              >
+                ✨ Joyfully Accept
+              </button>
+              <button
+                type="button"
+                id="btn-attend-no"
+                onclick="setAttendance('Regretfully Declining')"
+                class="py-2.5 px-3 rounded-xl border border-[#d4af37]/30 bg-[#110520] text-xs font-medium text-[#bfa773] transition"
+              >
+                💌 Send Wishes
+              </button>
+            </div>
+          </div>
+
+          <!-- Number of Guests -->
+          <div id="guest-counter-box">
+            <label class="block text-[11px] uppercase tracking-wider text-[#d4af37] mb-1.5">
+              Number of Guests
+            </label>
+            <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#110520] border border-[#d4af37]/40">
+              <span class="text-xs text-[#e6d7b5]">Total Family Members</span>
+              <div class="flex items-center gap-4">
+                <button
+                  type="button"
+                  onclick="changeGuests(-1)"
+                  class="w-8 h-8 rounded-full bg-[#d4af37]/20 border border-[#d4af37]/50 text-[#fce79c] font-bold flex items-center justify-center"
+                >
+                  -
+                </button>
+                <span id="guest-count" class="font-royal text-lg font-bold text-[#fce79c] w-5 text-center">2</span>
+                <button
+                  type="button"
+                  onclick="changeGuests(1)"
+                  class="w-8 h-8 rounded-full bg-[#d4af37]/20 border border-[#d4af37]/50 text-[#fce79c] font-bold flex items-center justify-center"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Message -->
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider text-[#d4af37] mb-1.5">
+              Blessings / Note for Aman &amp; Ayisha
+            </label>
+            <textarea
+              id="guest-note"
+              rows="2"
+              placeholder="Write a warm wish..."
+              class="w-full px-4 py-2.5 rounded-xl bg-[#110520] border border-[#d4af37]/40 text-sm text-[#fdf8eb] placeholder-[#7d6b91] focus:outline-none focus:border-[#fce79c]"
+            ></textarea>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="w-full py-3.5 rounded-xl font-semibold text-sm uppercase tracking-widest text-[#140824] shadow-lg transition transform active:scale-95"
+            style="background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728);"
+          >
+            Confirm RSVP on WhatsApp
+          </button>
+        </form>
+      </div>
+
+      <!-- Footer -->
+      <footer class="text-center mt-10">
+        <p class="font-cursive text-3xl gold-gradient-text">Aman &amp; Ayisha</p>
+        <p class="text-[10px] uppercase tracking-[0.25em] text-[#9c88b8] mt-1">
+          #AmanKiAyisha • Forever Begins Here
+        </p>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Soft Instrumental Wedding Audio (Web Audio API Synthesizer - Zero external MP3 dependency!) -->
+  <script>
+    let audioCtx = null;
+    let isPlaying = false;
+    let melodyInterval = null;
+
+    // Gentle Indian Pentatonic / Sitar-like Ambient Chimes
+    const notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00];
+    let noteIndex = 0;
+
+    function playChimeNote(freq) {
+      if (!audioCtx || !isPlaying) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 2.3);
+    }
+
+    function startAmbientMusic() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (isPlaying) return;
+      isPlaying = true;
+      document.getElementById('music-toggle').classList.remove('hidden');
+      document.getElementById('music-icon').textContent = '🔊';
+
+      playChimeNote(notes[noteIndex]);
+      melodyInterval = setInterval(() => {
+        noteIndex = (noteIndex + 1) % notes.length;
+        playChimeNote(notes[noteIndex]);
+      }, 1100);
+    }
+
+    function toggleMusic() {
+      if (isPlaying) {
+        isPlaying = false;
+        clearInterval(melodyInterval);
+        document.getElementById('music-icon').textContent = '🔇';
+      } else {
+        startAmbientMusic();
+      }
+    }
+
+    // 1. TAP TO LIGHT THE LAMP
+    let lampLit = false;
+    function lightTheLamp() {
+      if (lampLit) return;
+      lampLit = true;
+
+      const root = document.getElementById('app-root');
+      root.classList.add('lit');
+
+      document.getElementById('flame-group').style.opacity = '1';
+      document.getElementById('flame-halo').style.opacity = '1';
+      document.getElementById('arch-lights').style.opacity = '1';
+      document.getElementById('diya-pulse').style.display = 'none';
+
+      const badge = document.getElementById('tap-instruction');
+      badge.textContent = '🪔 Lamp Lit • Blessings Unlocked';
+      badge.classList.add('bg-[#d4af37]/30');
+
+      document.getElementById('scroll-cue').style.opacity = '1';
+
+      // Create floating golden sparkles
+      const sparklesBox = document.getElementById('sparkles-box');
+      for (let i = 0; i < 22; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'sparkle';
+        sp.style.left = Math.random() * 100 + '%';
+        sp.style.bottom = Math.random() * 40 + '%';
+        sp.style.animationDelay = Math.random() * 3 + 's';
+        sparklesBox.appendChild(sp);
+      }
+
+      // Start gentle background chimes
+      startAmbientMusic();
+    }
+
+    // 2. SCRATCH CARD LOGIC
+    const canvas = document.getElementById('scratch-canvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+
+    function initScratchCard() {
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, '#b38728');
+      grad.addColorStop(0.5, '#f5e0a3');
+      grad.addColorStop(1, '#996515');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Decorative pattern text on gold foil
+      ctx.fillStyle = '#3b2305';
+      ctx.font = 'bold 14px Montserrat, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ SCRATCH HERE ✨', canvas.width / 2, canvas.height / 2 + 5);
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height,
+      };
+    }
+
+    function scratch(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getPos(e);
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, 20, 0, Math.PI * 2);
+      ctx.fill();
+      document.getElementById('scratch-status').textContent = '🎉 Save the Date: 14 Feb 2027!';
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDrawing = true;
+      scratch(e);
+    });
+    canvas.addEventListener('mousemove', scratch);
+    window.addEventListener('mouseup', () => (isDrawing = false));
+
+    canvas.addEventListener('touchstart', (e) => {
+      isDrawing = true;
+      scratch(e);
+    }, { passive: false });
+    canvas.addEventListener('touchmove', scratch, { passive: false });
+    window.addEventListener('touchend', () => (isDrawing = false));
+
+    initScratchCard();
+
+    // 3. COUNTDOWN TIMER (Target: Feb 14, 2027)
+    const weddingDate = new Date('February 14, 2027 18:00:00').getTime();
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = weddingDate - now;
+
+      if (diff <= 0) {
+        document.getElementById('cd-days').textContent = '00';
+        document.getElementById('cd-hours').textContent = '00';
+        document.getElementById('cd-mins').textContent = '00';
+        document.getElementById('cd-secs').textContent = '00';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    // 4. SCROLL REVEAL ANIMATION
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      },
+      { threshold: 0.15 }
+    );
+    document.querySelectorAll('.reveal-section').forEach((sec) => observer.observe(sec));
+
+    // 5. WHATSAPP RSVP LOGIC (Customized for Aman & Ayisha - 916265848761)
+    let guestCount = 2;
+    let attendanceStatus = 'Joyfully Accepting';
+
+    function changeGuests(delta) {
+      guestCount = Math.max(1, Math.min(15, guestCount + delta));
+      document.getElementById('guest-count').textContent = guestCount;
+    }
+
+    function setAttendance(status) {
+      attendanceStatus = status;
+      const btnYes = document.getElementById('btn-attend-yes');
+      const btnNo = document.getElementById('btn-attend-no');
+      const counterBox = document.getElementById('guest-counter-box');
+
+      if (status === 'Joyfully Accepting') {
+        btnYes.className = 'py-2.5 px-3 rounded-xl border border-[#d4af37] bg-[#d4af37]/25 text-xs font-medium text-[#fce79c] transition';
+        btnNo.className = 'py-2.5 px-3 rounded-xl border border-[#d4af37]/30 bg-[#110520] text-xs font-medium text-[#bfa773] transition';
+        counterBox.style.display = 'block';
+      } else {
+        btnNo.className = 'py-2.5 px-3 rounded-xl border border-[#d4af37] bg-[#d4af37]/25 text-xs font-medium text-[#fce79c] transition';
+        btnYes.className = 'py-2.5 px-3 rounded-xl border border-[#d4af37]/30 bg-[#110520] text-xs font-medium text-[#bfa773] transition';
+        counterBox.style.display = 'none';
+      }
+    }
+
+    function sendWhatsAppRSVP(e) {
+      e.preventDefault();
+      const name = document.getElementById('guest-name').value.trim();
+      const note = document.getElementById('guest-note').value.trim();
+      const whatsappPhone = '916265848761';
+
+      let message = `✨ *Wedding RSVP: Aman & Ayisha* ✨
+
+`;
+      message += `👤 *Guest:* ${name}
+`;
+      message += `💌 *Response:* ${attendanceStatus}
+`;
+      if (attendanceStatus === 'Joyfully Accepting') {
+        message += `👨‍👩‍👧‍👦 *Total Guests:* ${guestCount}
+`;
+      }
+      if (note) {
+        message += `🌸 *Blessings:* "${note}"
+`;
+      }
+      message += `
+Sent via Aman & Ayisha Digital Invitation`;
+
+      const encodedMsg = encodeURIComponent(message);
+      const waUrl = `https://wa.me/${whatsappPhone}?text=${encodedMsg}`;
+      window.open(waUrl, '_blank');
+    }
+  </script>
+</body>
+</html>
